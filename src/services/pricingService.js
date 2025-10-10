@@ -1,5 +1,3 @@
-// src/services/pricingService.js
-
 const pricing = {
   aws: {
     cpu: 0.05,
@@ -18,16 +16,51 @@ const pricing = {
   },
 };
 
-export const getCloudQuotes = (input) => {
-  const { cpu, ram, storage } = input;
+/**
+ * Calculates monthly cost for a single provider
+ * @param {string} provider - 'aws', 'gcp', or 'azure'
+ * @param {number} cpu - CPU units
+ * @param {number} ram - RAM in GB
+ * @param {number} storage - Storage in GB
+ * @param {boolean} isUrgent - Optional urgency flag
+ * @returns {number} Monthly cost
+ */
+export const calculateQuote = (provider, cpu, ram, storage, isUrgent = false) => {
+  const rates = pricing[provider];
+  if (!rates) throw new Error(`Invalid provider: ${provider}`);
 
-  const awsCost = (cpu * pricing.aws.cpu) + (ram * pricing.aws.ram) + (storage * pricing.aws.storage);
-  const gcpCost = (cpu * pricing.gcp.cpu) + (ram * pricing.gcp.ram) + (storage * pricing.gcp.storage);
-  const azureCost = (cpu * pricing.azure.cpu) + (ram * pricing.azure.ram) + (storage * pricing.azure.storage);
+  const baseCost =
+    cpu * rates.cpu +
+    ram * rates.ram +
+    storage * rates.storage;
+
+  const urgencyFee = isUrgent ? 20 : 0;
+  return (baseCost * 730) + urgencyFee; // 730 = hours/month
+};
+
+/**
+ * Returns quotes for all providers
+ * @param {object} input - { cpu, ram, storage, isUrgent }
+ * @returns {Array} List of quote objects
+ */
+export const getCloudQuotes = (input) => {
+  const { cpu, ram, storage, isUrgent = false } = input;
 
   return [
-    { provider: 'AWS', cost: awsCost * 730, details: '...' },
-    { provider: 'GCP', cost: gcpCost * 730, details: '...' },
-    { provider: 'Azure', cost: azureCost * 730, details: '...' },
+    {
+      provider: 'AWS',
+      cost: calculateQuote('aws', cpu, ram, storage, isUrgent),
+      details: `Includes urgency fee: ${isUrgent ? 'Yes' : 'No'}`,
+    },
+    {
+      provider: 'GCP',
+      cost: calculateQuote('gcp', cpu, ram, storage, isUrgent),
+      details: `Includes urgency fee: ${isUrgent ? 'Yes' : 'No'}`,
+    },
+    {
+      provider: 'Azure',
+      cost: calculateQuote('azure', cpu, ram, storage, isUrgent),
+      details: `Includes urgency fee: ${isUrgent ? 'Yes' : 'No'}`,
+    },
   ];
 };

@@ -1,5 +1,7 @@
 // src/App.jsx
-
+import HireMeBanner from './components/HireMeBanner';
+// ...
+<HireMeBanner />
 import React, { useState } from 'react';
 import ComparisonTable from './components/ComparisonTable';
 import BarChart from './components/BarChart';
@@ -55,3 +57,6 @@ function App() {
 };
 
 export default App;
+import Footer from './components/Footer';
+// ...
+<Footer />
